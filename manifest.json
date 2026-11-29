@@ -1,6 +1,6 @@
 {
-    "name": "biodrill_flutter",
-    "short_name": "biodrill_flutter",
+    "name": "生物练习",
+    "short_name": "生物练习",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
