@@ -43,16 +43,78 @@
 
   <title>生物练习</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F2F4EC">
+
+  <!--
+    首屏空壳：Dart/CanvasKit 要下 3～4 MB 才能画出第一帧，这期间浏览器原本是白屏。
+    这里用几 KB 的内联 HTML/CSS 先画出品牌壳子，收到 flutter-first-frame 再淡出。
+    纯内联，不额外发请求，也不参与 Flutter 的资源清单。
+  -->
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F2F4EC; }
+    #bio-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #F2F4EC; color: #1E5B45;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: opacity .28s ease; -webkit-tap-highlight-color: transparent;
+    }
+    #bio-splash.bio-done { opacity: 0; pointer-events: none; }
+    #bio-splash .bio-mark {
+      width: 64px; height: 64px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      background: #E3F3E8; font-size: 26px; font-weight: 800; letter-spacing: 1px;
+    }
+    #bio-splash .bio-title { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+    #bio-splash .bio-sub { font-size: 12px; color: #767D75; }
+    #bio-splash .bio-bar {
+      width: 116px; height: 3px; border-radius: 2px;
+      background: #E1E4DC; overflow: hidden; margin-top: 6px;
+    }
+    #bio-splash .bio-bar::after {
+      content: ""; display: block; width: 38%; height: 100%;
+      border-radius: 2px; background: #1E5B45;
+      animation: bio-slide 1.15s ease-in-out infinite;
+    }
+    @keyframes bio-slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(290%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #bio-splash .bio-bar::after { animation: none; width: 100%; opacity: .45; }
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body, #bio-splash { background: #0C100D; color: #8FD3B4; }
+      #bio-splash .bio-mark { background: #0B4A38; color: #B8EED8; }
+      #bio-splash .bio-sub { color: #BFC5BB; }
+      #bio-splash .bio-bar { background: #262B26; }
+      #bio-splash .bio-bar::after { background: #8FD3B4; }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="bio-splash" role="status" aria-live="polite">
+    <div class="bio-mark">生</div>
+    <div class="bio-title">生物练习</div>
+    <div class="bio-sub">正误判断 · 知识点填空</div>
+    <div class="bio-bar"></div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    (function () {
+      var splash = document.getElementById('bio-splash');
+      function hide() {
+        if (!splash || splash.classList.contains('bio-done')) return;
+        splash.classList.add('bio-done');
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 320);
+      }
+      window.addEventListener('flutter-first-frame', hide);
+      // 兜底：网络极差或引擎起不来时也别让壳子一直挡着（背景仍是同色，不会闪白）
+      setTimeout(hide, 12000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
